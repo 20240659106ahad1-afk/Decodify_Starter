@@ -2,7 +2,7 @@
   "id": "2-5",
   "world": 2,
   "name": "Rootbound Lock",
-  "theme": "cave",
+  "theme": "lava",
   "playerStart": { "x": 2, "y": 15 },
   "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
   "hint": "The roots guard a second key and gate.",

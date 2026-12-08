@@ -40,4 +40,41 @@ describe('GameState keys', () => {
     expect(gameState.jumps).toBe(0);
     unsubscribe();
   });
+
+  it('keeps elapsed time across levels and emits timer updates', () => {
+    const updates: Array<{ runTimeMs: number; levelTimeMs: number }> = [];
+    const unsubscribe = bus.on('timer:changed', (time) => updates.push(time));
+
+    gameState.startRun('1-1');
+    gameState.tickRun(50);
+    gameState.tickRun(60);
+    gameState.startLevel('1-2');
+
+    expect(gameState.runElapsedMs).toBe(110);
+    expect(gameState.levelElapsedMs).toBe(0);
+    gameState.tickRun(100);
+    expect(updates).toEqual([
+      { runTimeMs: 110, levelTimeMs: 110 },
+      { runTimeMs: 210, levelTimeMs: 100 },
+    ]);
+
+    unsubscribe();
+  });
+
+  it('offers one adaptive hint after repeated failures in a level', () => {
+    gameState.startRun('1-1');
+    gameState.loseLife();
+    expect(gameState.claimAdaptiveHint()).toBe(false);
+    gameState.loseLife();
+
+    expect(gameState.claimAdaptiveHint()).toBe(true);
+    expect(gameState.claimAdaptiveHint()).toBe(false);
+
+    gameState.startLevel('1-1');
+    expect(gameState.levelFailures).toBe(2);
+    expect(gameState.claimAdaptiveHint()).toBe(false);
+    gameState.startLevel('1-2');
+    expect(gameState.levelFailures).toBe(0);
+    expect(gameState.claimAdaptiveHint()).toBe(false);
+  });
 });

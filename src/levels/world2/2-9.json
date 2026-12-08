@@ -2,7 +2,7 @@
   "id": "2-9",
   "world": 2,
   "name": "Starvault Climb",
-  "theme": "night",
+  "theme": "frost",
   "playerStart": { "x": 2, "y": 15 },
   "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
   "hint": "The vault's brightest treasures are off the main path.",

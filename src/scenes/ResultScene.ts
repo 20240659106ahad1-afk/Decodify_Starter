@@ -6,6 +6,7 @@ import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 import { Button } from '@/ui/Button';
 import type { RunResult } from '@/types';
+import { formatDuration } from '@/utils/time';
 
 /** End-of-level / game-over screen. */
 export class ResultScene extends Phaser.Scene {
@@ -53,21 +54,25 @@ export class ResultScene extends Phaser.Scene {
           `Coins collected   ${data.coins}`,
           `Score             ${data.score}`,
           `Jumps made        ${data.jumps}`,
+          `Run time          ${formatDuration(data.runTimeMs)}`,
+          `Level time        ${formatDuration(data.levelTimeMs)}`,
           `Lives remaining   ${data.lives}`,
         ]
       : [
           `Coins collected   ${data.coins}`,
           `Score             ${data.score}`,
           `Jumps made        ${data.jumps}`,
+          `Run time          ${formatDuration(data.runTimeMs)}`,
+          `Level time        ${formatDuration(data.levelTimeMs)}`,
         ];
 
     this.add
-      .text(GAME.WIDTH / 2, 220, lines.join('\n'), {
+      .text(GAME.WIDTH / 2, 210, lines.join('\n'), {
         fontFamily: GAME.MONO,
-        fontSize: '16px',
+        fontSize: '15px',
         color: '#dbe7ff',
         align: 'center',
-        lineSpacing: 5,
+        lineSpacing: 3,
       })
       .setOrigin(0.5, 0)
       .setDepth(DEPTH.overlay);
@@ -77,7 +82,9 @@ export class ResultScene extends Phaser.Scene {
         .text(
           GAME.WIDTH / 2,
           340,
-          `best on this level   ${best.coins} coins  ·  ${best.score} pts`,
+          `best   ${best.coins} coins  ·  ${best.score} pts${
+            best.timeMs === undefined ? '' : `  ·  ${formatDuration(best.timeMs)}`
+          }`,
           {
             fontFamily: GAME.MONO,
             fontSize: '13px',

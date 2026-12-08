@@ -2,7 +2,7 @@
   "id": "2-7",
   "world": 2,
   "name": "The Quiet Wall",
-  "theme": "cave",
+  "theme": "crystal",
   "playerStart": { "x": 2, "y": 15 },
   "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
   "hint": "Somewhere in the cavern, a wall is not what it seems.",

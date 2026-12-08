@@ -2,7 +2,7 @@
   "id": "2-3",
   "world": 2,
   "name": "Lantern Ascent",
-  "theme": "night",
+  "theme": "crystal",
   "playerStart": { "x": 2, "y": 15 },
   "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
   "hint": "Climb the staggered ledges to reach the lantern summit.",

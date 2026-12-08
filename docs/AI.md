@@ -2,7 +2,9 @@
 
 > **How scoring works:** The base game accounts for 100% of the core rubric (`30% Gameplay, 25% Technical, 25% Creativity, 20% Craft`). Shipping a working runtime AI feature (generated levels, NPCs, or dialogue) earns **up to +15% bonus**, provided the game still plays normally when the model is slow, wrong, or offline.
 
-This guide is optional. The base game never imports an AI module and never makes a network request. Everything below is a seam you can wire in when ready.
+This guide is optional. The game requests an adaptive hint only after repeated
+failures in a level. The authored level hint is shown immediately and remains
+the fallback when no endpoint is configured or a request fails.
 
 ---
 
@@ -31,7 +33,16 @@ This guide is optional. The base game never imports an AI module and never makes
 | `src/entities/Npc.ts`        | `setLines(lines)` to replace dialogue after creation                  |
 | `src/utils/validateLevel.ts` | `validateLevel()` / `assertValidLevel()` for generated maps           |
 
-Nothing is wired in. You choose the feature.
+The adaptive-hint flow uses `ask` from the Game scene. Dynamic dialogue and
+procedural level generation remain optional examples below.
+
+## Adaptive hints (implemented)
+
+After two lost lives in one level, the game immediately shows that level's
+authored hint and requests one short, contextual alternative from the AI
+gateway. Requests run outside the game loop, are discarded if the scene changes,
+and use the authored hint when the gateway is unavailable. No AI endpoint or
+API key is required to play.
 
 ---
 
@@ -166,7 +177,8 @@ import type { LevelDef } from '@/types';
 const SYSTEM = `You design levels for a 2D platformer. Return one JSON object only.
 Schema:
 {
-  "id": string, "world": number, "name": string, "theme": "meadow" | "cave" | "dusk",
+  "id": string, "world": number, "name": string,
+  "theme": "meadow" | "cave" | "dusk" | "night" | "crystal" | "lava" | "frost",
   "playerStart": { "x": number, "y": number },
   "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
   "map": string[],            // rectangular, same length every row, 40x13

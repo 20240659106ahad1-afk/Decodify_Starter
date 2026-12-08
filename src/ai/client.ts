@@ -3,8 +3,8 @@
  *
  * The default target is FreeLLMAPI (https://freellmapi.co) at
  * `http://localhost:3001/v1`, or any OpenAI-compatible endpoint set via
- * `.env.local`. Nothing imports this module by default, so the starter stays
- * fully offline unless you wire it in.
+ * `.env.local`. Gameplay only requests optional adaptive hints after repeated
+ * failures; authored hints remain available when the gateway is offline.
  *
  * Rules for the optional AI track (see docs/AI.md):
  *   1. read the endpoint and key from env, never hardcode them;

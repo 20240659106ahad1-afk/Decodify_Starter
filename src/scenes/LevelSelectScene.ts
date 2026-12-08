@@ -6,6 +6,7 @@ import { WORLDS, type World } from '@/levels/worlds';
 import { save } from '@/systems/SaveManager';
 import { gameState } from '@/systems/GameState';
 import type { LevelDef } from '@/types';
+import { formatDuration } from '@/utils/time';
 
 interface Card {
   level: LevelDef;
@@ -191,12 +192,21 @@ export class LevelSelectScene extends Phaser.Scene {
 
     const best = save.bestFor(level.id);
     const stats = this.add
-      .text(0, 8, best ? `best  ${best.coins} coins  ·  ${best.score} pts` : 'not played yet', {
-        fontFamily: GAME.MONO,
-        fontSize: '10px',
-        color: '#b9c9dd',
-        align: 'center',
-      })
+      .text(
+        0,
+        8,
+        best
+          ? `best ${best.coins}c · ${best.score}pt${
+              best.timeMs === undefined ? '' : ` · ${formatDuration(best.timeMs)}`
+            }`
+          : 'not played yet',
+        {
+          fontFamily: GAME.MONO,
+          fontSize: '9px',
+          color: '#b9c9dd',
+          align: 'center',
+        },
+      )
       .setOrigin(0.5);
 
     const badge = this.add

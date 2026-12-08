@@ -9,8 +9,8 @@ and a night theme. It also adds a synthesized looping soundtrack and gameplay
 sound effects with a persistent mute toggle. The workshop art and mechanics are
 replaced with an original `Meadow-to-Night` progression that teaches springs
 and moving platforms before testing double-jump timing, then continues into the
-Moonlit Highlands with key gates, hidden passages, checkpoints, NPC lore, and
-vertical climbs.
+Moonlit Highlands with colorful crystal, lava, and frost biomes, key gates,
+hidden passages, checkpoints, NPC lore, and vertical climbs.
 
 ### Added levels
 
@@ -49,6 +49,8 @@ time; use `↑`/`↓` or click the arrows to switch worlds.
 - **Bouncer:** a 150-point hopping enemy that reverses at walls.
 - **Gem:** increments the coin counter once and awards 50 score total.
 - **Run statistics:** score stays visible in the HUD; successful ground and double jumps are counted there and on the result screen.
+- **Speedrun timer:** the HUD shows elapsed run time; results and level cards show personal-best level times.
+- **Adaptive hints:** after repeated failures, an authored fallback hint appears immediately; an optional AI hint may replace it when an endpoint is configured.
 - **Named cast:** Tinker and Wren provide level-specific dialogue.
 - **Keys and locked gates:** collect a key to open a matching barrier.
 - **Secret paths:** touch faintly visible secret walls to reveal hidden rooms.
@@ -63,8 +65,8 @@ time; use `↑`/`↓` or click the arrows to switch worlds.
 
 - Sprites, tiles, particles, and background art are generated locally by
   `src/core/textures.ts` and `src/core/background.ts`; no third-party art was used.
-- No API keys or AI endpoint are required. The optional AI integration is not
-  enabled, so offline gameplay is the complete and unchanged fallback.
+- No API keys or AI endpoint are required. Adaptive hints fall back to the
+  authored level hint, so offline gameplay remains complete.
 
 Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
 

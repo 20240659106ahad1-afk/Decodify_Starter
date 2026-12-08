@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { ask } from '@/ai/client';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
@@ -60,6 +61,7 @@ export class GameScene extends Phaser.Scene {
   private dying = false;
   private tuning?: TuningPanel;
   private checkpointSpawn?: { x: number; y: number };
+  private sceneGeneration = 0;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
 
@@ -68,6 +70,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(data: GameSceneData = {}): void {
+    this.sceneGeneration += 1;
     const levelId = data.levelId ?? gameState.currentLevelId;
     const def = getLevel(levelId);
     if (!def) {
@@ -134,6 +137,7 @@ export class GameScene extends Phaser.Scene {
       score: gameState.score,
     });
 
+    this.time.delayedCall(500, () => this.maybeOfferAdaptiveHint());
     this.bindKeys();
     this.sound.mute = isMuted();
     const startMusicOnUserInput = (): void => {
@@ -145,6 +149,7 @@ export class GameScene extends Phaser.Scene {
     window.addEventListener('pointerdown', startMusicOnUserInput, { once: true });
 
     this.events.once('shutdown', () => {
+      this.sceneGeneration += 1;
       window.removeEventListener('keydown', startMusicOnUserInput);
       window.removeEventListener('pointerdown', startMusicOnUserInput);
       stopMusic();
@@ -160,6 +165,7 @@ export class GameScene extends Phaser.Scene {
     // Live-tunable gravity.
     this.physics.world.gravity.y = TUNING.gravity;
 
+    if (!this.finished) gameState.tickRun(delta);
     if (this.finished || this.dying) return;
 
     this.player.update(time, delta);
@@ -296,6 +302,32 @@ export class GameScene extends Phaser.Scene {
     this.burst(wall.x, wall.y, 0xa99ad8, 10);
   }
 
+  private maybeOfferAdaptiveHint(): void {
+    if (this.finished || this.dying || !gameState.claimAdaptiveHint()) return;
+
+    const levelId = this.levelDef.id;
+    const generation = this.sceneGeneration;
+    const fallback =
+      this.levelDef.hint?.trim() || 'Try a different route and time your jumps carefully.';
+    bus.emit('toast', { text: `Hint: ${fallback}` });
+
+    void ask(
+      `The player has lost multiple lives in "${this.levelDef.name}" (${this.levelDef.theme ?? 'meadow'} biome). ` +
+        `Existing level hint: "${fallback}". Give one short, actionable hint about trying a safer route or timing.`,
+      {
+        system:
+          'You are a friendly platform-game guide. Give one safe, concise gameplay hint in at most 18 words. Do not invent level objects.',
+        temperature: 0.4,
+      },
+    ).then((reply) => {
+      const hint = reply?.replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim().slice(0, 150);
+      if (!hint || generation !== this.sceneGeneration || levelId !== this.levelDef.id || this.finished) {
+        return;
+      }
+      bus.emit('toast', { text: `Adaptive hint: ${hint}` });
+    });
+  }
+
   private handleEnemy(enemy: Enemy): void {
     if (!enemy.alive) return;
 
@@ -315,7 +347,9 @@ export class GameScene extends Phaser.Scene {
     if (!player.hurt(enemy.x, this.time.now)) return;
     playSfx('hurt');
     this.burst(player.x, player.y, 0xff6b6b, 5);
-    if (!gameState.loseLife()) this.gameOver();
+    const alive = gameState.loseLife();
+    if (alive) this.maybeOfferAdaptiveHint();
+    else this.gameOver();
   }
 
   private handleSpring(spring: Spring): void {
@@ -361,6 +395,7 @@ export class GameScene extends Phaser.Scene {
     save.recordBest(this.levelDef.id, {
       coins: gameState.levelCoins,
       score: gameState.score,
+      timeMs: gameState.levelElapsedMs,
     });
 
     const next = nextLevel(this.levelDef.id);
@@ -391,6 +426,8 @@ export class GameScene extends Phaser.Scene {
       score: gameState.score,
       lives: outcome === 'gameover' ? 0 : gameState.lives,
       jumps: gameState.jumps,
+      runTimeMs: gameState.runElapsedMs,
+      levelTimeMs: gameState.levelElapsedMs,
     };
 
     this.scene.stop(SCENES.HUD);

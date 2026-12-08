@@ -5,6 +5,7 @@ import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { TouchControls } from '@/ui/TouchControls';
+import { formatDuration } from '@/utils/time';
 
 /**
  * Heads-up display, running as a parallel scene above the game.
@@ -17,6 +18,7 @@ export class HudScene extends Phaser.Scene {
   private keysText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private jumpsText!: Phaser.GameObjects.Text;
+  private timerText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
@@ -58,6 +60,11 @@ export class HudScene extends Phaser.Scene {
 
     this.jumpsText = this.add
       .text(270, 27, '', { fontFamily: GAME.MONO, fontSize: '14px', color: '#dbe7ff' })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud);
+
+    this.timerText = this.add
+      .text(640, 27, '', { fontFamily: GAME.MONO, fontSize: '14px', color: '#a9f5e1' })
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
@@ -108,6 +115,9 @@ export class HudScene extends Phaser.Scene {
       bus.on('keys:changed', () => this.refreshStats()),
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('jumps:changed', () => this.refreshStats()),
+      bus.on('timer:changed', ({ runTimeMs }) => {
+        this.timerText.setText(`RUN ${formatDuration(runTimeMs)}`);
+      }),
       bus.on('lives:changed', () => this.refreshStats()),
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
@@ -133,6 +143,7 @@ export class HudScene extends Phaser.Scene {
     this.keysText.setText(`x${gameState.keys}`);
     this.scoreText.setText(`SCORE ${gameState.score}`);
     this.jumpsText.setText(`JUMPS ${gameState.jumps}`);
+    this.timerText.setText(`RUN ${formatDuration(gameState.runElapsedMs)}`);
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);
