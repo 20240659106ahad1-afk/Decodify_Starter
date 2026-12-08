@@ -116,6 +116,9 @@ src/
   systems/                input, save, run state, level builder
   ui/                     Button, TuningPanel, TouchControls
   utils/                  math, level validation
+public/
+  assets/                 ← YOUR CHARACTER ART GOES HERE
+  audio/                  optional sound (challenge 11)
 scripts/validate-levels.ts
 tests/unit/               Vitest
 tests/e2e/                Playwright smoke test
@@ -128,6 +131,7 @@ docs/                     the guides, starting with CHALLENGES.md
 
 | I want to…                | Do this                                                                  |
 | ------------------------- | ------------------------------------------------------------------------ |
+| Draw a character          | Put art in `public/assets/`, load it, point a texture key at it          |
 | Change the hero's look    | Draw a 256×32 sheet and point `PLAYER_SPEC.texture` at it                |
 | Change how the hero moves | Subclass `Player` and return it from `createPlayer`                      |
 | Add an NPC                | Add an object with `"type": "npc.keeper"` to a level, or register a type |
@@ -140,6 +144,7 @@ docs/                     the guides, starting with CHALLENGES.md
 | Generate content with AI  | Follow [docs/AI.md](docs/AI.md)                                          |
 
 Full walkthroughs: **[docs/CHALLENGES.md](docs/CHALLENGES.md)**,
+**[docs/CHARACTERS.md](docs/CHARACTERS.md)**,
 **[docs/AI.md](docs/AI.md)**,
 **[docs/EXTENDING.md](docs/EXTENDING.md)**,
 **[docs/LEVEL_FORMAT.md](docs/LEVEL_FORMAT.md)**,

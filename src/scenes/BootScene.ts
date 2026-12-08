@@ -4,14 +4,15 @@ import { loadTuningOverrides } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { registerAnimations } from '@/core/animations';
 import { createBackground } from '@/core/background';
-import { TEX, createGameTextures } from '@/core/textures';
+import { createGameTextures } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
 import { save } from '@/systems/SaveManager';
 
 /**
- * Boot: build the generated art and animations, restore tuning, then move on.
+ * Boot: build the generated art and restore tuning, then move on.
  * Nothing is drawn here — this scene exists so the rest of the game can assume
- * textures and animations already exist.
+ * textures already exist. Animations are registered at the end of preload, so
+ * custom spritesheets have loaded by then.
  */
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -21,7 +22,6 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     loadTuningOverrides();
     createGameTextures(this);
-    registerAnimations(this, PLAYER_SPEC);
     this.scene.start(SCENES.PRELOAD);
   }
 }
@@ -31,7 +31,7 @@ export class BootScene extends Phaser.Scene {
  *
  * The starter has none, so this scene is instant. It is still here because
  * every workshop participant eventually adds a sprite, and this is where it
- * goes. See docs/ASSETS.md.
+ * goes. See docs/CHARACTERS.md for the full draw → export → load walkthrough.
  */
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -39,16 +39,23 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // Hero: an 8-frame strip, 32×32 per frame (256×32 total).
     // this.load.spritesheet('my-hero', 'assets/hero.png', {
     //   frameWidth: 32,
     //   frameHeight: 32,
     // });
-    // this.load.image('my-tile', 'assets/tile.png');
     //
-    // Then point src/content/player.ts at the new texture key.
+    // NPC or single sprite: a 32×32 PNG with a transparent background.
+    // this.load.image('npc-smith', 'assets/npc-smith.png');
+    //
+    // Then point `PLAYER_SPEC.texture` (src/content/player.ts) or the level
+    // object's `"texture"` at the new key.
   }
 
   create(): void {
+    // Animations are registered *after* preload, so a custom hero sheet is
+    // guaranteed to exist when the animation frames are resolved.
+    registerAnimations(this, PLAYER_SPEC);
     this.scene.start(SCENES.TITLE);
   }
 }
@@ -87,7 +94,7 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    const hero = this.add.sprite(centerX, 300, TEX.hero, 0).setScale(3);
+    const hero = this.add.sprite(centerX, 300, PLAYER_SPEC.texture, 0).setScale(3);
     hero.play('player-run');
     this.tweens.add({
       targets: hero,

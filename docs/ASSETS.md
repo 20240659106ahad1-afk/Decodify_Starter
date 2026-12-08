@@ -11,6 +11,11 @@ boot with the Canvas 2D API in `src/core/textures.ts`. That means:
 It also means the art is deliberately simple. It is a placeholder with
 personality, not a final art pass.
 
+> **Drawing your own character?** Start with
+> [CHARACTERS.md](CHARACTERS.md). It covers the hero sheet, NPC images, the
+> `public/assets/` folder, export settings, and collision-box fixes step by
+> step. This page is the asset reference; that page is the walkthrough.
+
 ---
 
 ## What is generated
@@ -68,7 +73,8 @@ at boot.
 The generated art is a default, not a prison. To use a PNG:
 
 1. Put the file in `public/assets/`, for example
-   `public/assets/hero.png`. Files in `public/` are served at `/assets/hero.png`.
+   `public/assets/hero.png`. The folder is already in the repo, with a short
+   README. Files in `public/` are served at `/assets/hero.png`.
 2. Load it in `src/scenes/BootScene.ts` → `PreloadScene.preload()`:
 
    ```ts
@@ -84,9 +90,12 @@ The generated art is a default, not a prison. To use a PNG:
 
 3. Point the code at the new key:
    - player: `PLAYER_SPEC.texture = 'my-hero'`
+   - NPC: `NpcOptions.texture`, or `"texture": "npc-smith"` in level JSON
    - an entity: pass `'my-tile'` where it currently passes `TEX.tileGrass`
    - a tile: replace the `TEX.tileGrass` / `TEX.tileDirt` references in
      `src/systems/LevelManager.ts`
+
+   The per-character walkthrough is in [CHARACTERS.md](CHARACTERS.md).
 
 `BootScene` creates the generated textures **before** `PreloadScene` runs. That
 means you cannot silently replace a built-in key by loading an image with the

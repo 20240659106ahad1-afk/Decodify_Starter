@@ -190,7 +190,8 @@ The level-select scene lays worlds out automatically.
 
 **Goal:** the game still plays exactly the same, but the hero is yours.
 
-The default hero is drawn with canvas. Two paths:
+The default hero is drawn with canvas. Two paths — full detail, drawing tools,
+and fixes are in **[CHARACTERS.md](CHARACTERS.md)**.
 
 ### Path A — edit the drawing
 
@@ -199,8 +200,8 @@ side by side. Change the colours, the silhouette, or add a hat. Reload.
 
 ### Path B — use a PNG
 
-1. Make a **256×32** PNG, eight frames of 32×32, transparent background, in
-   this order:
+1. Draw your hero in any pixel editor, then make a **256×32** PNG, eight frames
+   of 32×32, transparent background, in this order:
 
    ```
    0 idle | 1 2 3 4 run | 5 jump | 6 fall | 7 hurt
@@ -449,6 +450,25 @@ Place one of each in a level:
 > The `name` in JSON is ignored by this factory (the factory hard-codes it), but
 > leaving it in the level file documents who is standing there. If you want the
 > name to be data-driven, copy the `npc.keeper` factory instead.
+
+**Give an NPC its own face.** A tint is a fast start, but a real drawing is the
+goal. Draw a **32×32 PNG** with a transparent background, save it as
+`public/assets/npc-tinker.png`, and preload it:
+
+```ts
+// PreloadScene.preload()
+this.load.image('npc-tinker', 'assets/npc-tinker.png');
+```
+
+Then either register the type with `texture: 'npc-tinker'`, or use the built-in
+`npc.keeper` factory and set it in level JSON:
+
+```json
+{ "type": "npc.keeper", "x": 8, "y": 14, "name": "Tinker", "texture": "npc-tinker" }
+```
+
+The file path rules and box-size fixes are in
+[CHARACTERS.md](CHARACTERS.md#load-an-npc-path-b-step-by-step).
 
 ### Part B — give the cast a rival
 

@@ -3,18 +3,19 @@
 Everything here is a seam you are meant to touch. Pick the smallest one that
 does the job.
 
-| I want…                   | Touch this                            | Effort |
-| ------------------------- | ------------------------------------- | ------ |
-| A new NPC in one level    | the level JSON only                   | data   |
-| A new NPC type everywhere | `src/content/index.ts`                | 1 line |
-| A new enemy               | new class + 1 registration line       | small  |
-| My own hero art           | `PLAYER_SPEC` + `PreloadScene`        | data   |
-| Different hero movement   | subclass `Player` + `createPlayer`    | small  |
-| A new pickup              | subclass `Coin` + 1 registration line | small  |
-| A new theme               | `src/config/theme.ts`                 | data   |
-| A new level               | JSON + `worlds.ts`                    | data   |
-| Sound, SFX, and music     | `public/audio/` + `PreloadScene`      | small  |
-| AI-generated content      | `src/ai/client.ts` + [AI.md](AI.md)   | medium |
+| I want…                   | Touch this                                              | Effort |
+| ------------------------- | ------------------------------------------------------- | ------ |
+| A new NPC in one level    | the level JSON only                                     | data   |
+| A new NPC type everywhere | `src/content/index.ts`                                  | 1 line |
+| A new enemy               | new class + 1 registration line                         | small  |
+| My own hero art           | `PLAYER_SPEC` + `PreloadScene` ([guide](CHARACTERS.md)) | data   |
+| My own NPC art            | `public/assets/` + `"texture"` in JSON                  | data   |
+| Different hero movement   | subclass `Player` + `createPlayer`                      | small  |
+| A new pickup              | subclass `Coin` + 1 registration line                   | small  |
+| A new theme               | `src/config/theme.ts`                                   | data   |
+| A new level               | JSON + `worlds.ts`                                      | data   |
+| Sound, SFX, and music     | `public/audio/` + `PreloadScene`                        | small  |
+| AI-generated content      | `src/ai/client.ts` + [AI.md](AI.md)                     | medium |
 
 If a task feels like it needs a loader change, it probably does not. The
 registry exists so `LevelManager` never learns about your content.
@@ -39,6 +40,27 @@ registry exists so `LevelManager` never learns about your content.
 
 Bump into the NPC to advance the lines. The bubble stays for a moment and
 won't re-trigger faster than about once a second.
+
+The same object accepts an optional custom image. Draw a 32×32 PNG, save it as
+`public/assets/npc-ada.png`, preload it, then add the key:
+
+```ts
+// PreloadScene.preload()
+this.load.image('npc-ada', 'assets/npc-ada.png');
+```
+
+```json
+{
+  "type": "npc.keeper",
+  "x": 5,
+  "y": 13,
+  "name": "Ada",
+  "texture": "npc-ada",
+  "lines": ["Now I look like me."]
+}
+```
+
+Full drawing and export instructions: [CHARACTERS.md](CHARACTERS.md#load-an-npc-path-b-step-by-step).
 
 ### A new NPC type
 

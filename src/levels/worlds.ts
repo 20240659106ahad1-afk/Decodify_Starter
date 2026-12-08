@@ -12,6 +12,7 @@ import type { LevelDef } from '@/types';
  *
  * That is the whole process. Level select, progression and saving pick it up.
  */
+
 export interface World {
   id: number;
   name: string;
@@ -36,6 +37,7 @@ export const WORLDS: World[] = [
  * `scene.start('Game', { levelId })`, but they do not appear in level select
  * unless you also add them to a world above.
  */
+
 const runtimeLevels = new Map<string, LevelDef>();
 
 /** Register a level that was built at runtime. Replaces any level with the same id. */
