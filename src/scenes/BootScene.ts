@@ -68,7 +68,7 @@ export class TitleScene extends Phaser.Scene {
     const centerX = GAME.WIDTH / 2;
 
     this.add
-      .text(centerX, 150, 'DECODE DASH', {
+      .text(centerX, 150, 'DECODIFY', {
         fontFamily: GAME.FONT,
         fontSize: '72px',
         fontStyle: 'bold',

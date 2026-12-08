@@ -48,10 +48,10 @@ const game = new Phaser.Game(config);
 declare global {
   interface Window {
     /** Exposed for Playwright and for poking at the game in devtools. */
-    __DECODE_DASH__?: Phaser.Game;
+    __DECODIFY__?: Phaser.Game;
   }
 }
 
-window.__DECODE_DASH__ = game;
+window.__DECODIFY__ = game;
 
 export default game;

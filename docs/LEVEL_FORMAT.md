@@ -225,3 +225,32 @@ automatically. You do not touch any scene.
 > Why the `as LevelDef` casts? JSON imports are typed structurally and the
 > `legend` values come in as `string`. The validator is the real guarantee that
 > the data matches the type.
+
+---
+
+## Levels built at runtime
+
+A level does not have to be a file. Anything that produces a valid `LevelDef`
+can be registered while the game is running — a level editor, a seed, or a
+model response.
+
+```ts
+import { registerLevel } from '@/levels/worlds';
+import { validateLevel } from '@/utils/validateLevel';
+import type { LevelDef } from '@/types';
+
+const candidate: LevelDef = buildMyLevel();
+if (validateLevel(candidate).errors.length === 0) {
+  registerLevel(candidate);
+  this.scene.start('Game', { levelId: candidate.id });
+}
+```
+
+Runtime levels are found by `getLevel()`, so `GameScene`, the HUD, restart, and
+completion all work unchanged. They do **not** appear in level select unless
+you also add them to a world's `levels` array.
+
+**Always validate generated data first.** `validateLevel` is the same check the
+CLI runs; it catches ragged rows, unknown legend characters, spawns inside
+walls, and a missing goal. The AI walkthrough in [AI.md](AI.md) uses this as the
+type guard for a generated level.

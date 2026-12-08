@@ -13,6 +13,8 @@ does the job.
 | A new pickup              | subclass `Coin` + 1 registration line | small  |
 | A new theme               | `src/config/theme.ts`                 | data   |
 | A new level               | JSON + `worlds.ts`                    | data   |
+| Sound, SFX, and music     | `public/audio/` + `PreloadScene`      | small  |
+| AI-generated content      | `src/ai/client.ts` + [AI.md](AI.md)   | medium |
 
 If a task feels like it needs a loader change, it probably does not. The
 registry exists so `LevelManager` never learns about your content.
@@ -326,12 +328,35 @@ new art.
 
 ## 8. Audio
 
-There is none, and no `AudioManager`. If you add sound:
+The base game is silent: no `AudioManager`, no mute key, no files. Adding sound
+is [challenge 11](CHALLENGES.md#challenge-11--give-it-a-voice), an opt-in rather
+than a gap. The seams:
 
 1. put files in `public/audio/`,
 2. load them in `PreloadScene`,
-3. call `this.sound.play('jump')` at the event site (e.g. `Player` after a
-   jump, or from an event-bus listener),
-4. add a mute toggle and persist it, like the tuning panel persists numbers.
+3. call a guarded `this.sound.play('jump')` at the event site (e.g. `Player`
+   after a jump, or from an event-bus listener),
+4. start music on the first user gesture — browsers block audio before it,
+5. add a mute toggle and persist it, like the tuning panel persists numbers.
 
-The workshop version omits this so nobody spends an hour on autoplay policies.
+The game must remain playable with every audio file deleted. If you ship a
+track, record its license.
+
+---
+
+## 9. AI-generated content
+
+The optional AI seam is documented separately in **[AI.md](AI.md)**. The short
+version:
+
+- `src/ai/client.ts` — `ask`, `askJson`, `askLines` against any
+  OpenAI-compatible `/v1` endpoint (FreeLLMAPI by default).
+- `.env.example` + `vite.config.ts` — a `/llm` dev proxy; no key in git.
+- `registerLevel()` in `src/levels/worlds.ts` — register a generated `LevelDef`
+  and start it with `scene.start('Game', { levelId })`.
+- `Npc.setLines()` — swap in generated dialogue over authored fallback lines.
+- `validateLevel()` — reject bad generated maps before they load.
+
+Keep authored content as the fallback; the game must play with the gateway
+off. This is the highest-impact extension in the workshop, and projects that
+ship it have a clear judging advantage.

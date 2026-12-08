@@ -3,7 +3,8 @@
 A guided path from “I changed a number” to “I added a mechanic”. Do them in
 order; each one only needs the files named in it.
 
-**Time budget:** 2–3 hours for challenges 1–6, with 7–9 as stretch.
+**Time budget:** 2–3 hours for challenges 1–6. Challenges 7–9 are stretch.
+Challenges 10–12 are the advanced tracks: your own cast, sound, and AI.
 
 ```bash
 npm install
@@ -19,8 +20,20 @@ npm test            # fast unit tests
 grep -rn "TODO(workshop)" src
 ```
 
-> There is no audio in this starter. That is intentional, not a missing file.
-> Do not spend workshop time on sound; see [ASSETS.md](ASSETS.md#audio-is-deliberately-missing).
+> **Keep the name.** The game is called **Decodify**. Leave the title screen,
+> browser tab, `package.json`, and this README saying **Decodify**. Change the
+> levels, hero, story, art, and music — everything except the name. Judging
+> compares every team against the same baseline.
+
+> **The AI track is the advantage.** Projects that ship a real AI feature —
+> generated levels, NPCs, or dialogue — have a decisive edge in judging. If you
+> only have time for one stretch goal, make it
+> [challenge 12](#challenge-12--add-ai-dynamic-content-advanced) and read
+> [AI.md](AI.md).
+
+> The base game ships **silent** on purpose. Audio is not missing; it is
+> [challenge 11](#challenge-11--give-it-a-voice) — an opt-in you add. See also
+> [ASSETS.md](ASSETS.md#audio-is-a-participant-challenge).
 
 ---
 
@@ -161,7 +174,7 @@ and reload:
 
 ```js
 localStorage.setItem(
-  'decode-dash.save.v1',
+  'decodify.save.v1',
   JSON.stringify({ version: 1, unlocked: ['1-1', '1-2', '1-3'], best: {} }),
 );
 ```
@@ -398,22 +411,266 @@ you explaining anything.
 
 ---
 
+## Challenge 10 — Build your own cast
+
+**Goal:** the game stops feeling like a starter. It has characters with names,
+voices, and a place in the world.
+
+### Part A — three NPCs, three voices
+
+Register a small cast in `src/content/index.ts`. Reuse `Npc`; the only new
+things are the name, the tint, and the lines.
+
+```ts
+import { Npc } from '@/entities/Npc';
+
+registerEntity('npc.tinker', (scene, spec) =>
+  new Npc(scene, spec.x, spec.y, {
+    name: 'Tinker',
+    lines: ['Every spring is a promise.', 'Some promises launch you into spikes.'],
+  }).setTint(0x9fe6ff),
+);
+
+registerEntity('npc.wren', (scene, spec) =>
+  new Npc(scene, spec.x, spec.y, {
+    name: 'Wren',
+    lines: ['I mapped this place.', 'Then the map walked off.'],
+  }).setTint(0xffc48a),
+);
+```
+
+Place one of each in a level:
+
+```json
+{ "type": "npc.tinker", "x": 8, "y": 14, "name": "Tinker" },
+{ "type": "npc.wren", "x": 24, "y": 14, "name": "Wren" }
+```
+
+> The `name` in JSON is ignored by this factory (the factory hard-codes it), but
+> leaving it in the level file documents who is standing there. If you want the
+> name to be data-driven, copy the `npc.keeper` factory instead.
+
+### Part B — give the cast a rival
+
+An enemy with a personality reads as a character, not a hazard. Subclass
+`Walker`, tint it, and make it patrol a named area:
+
+```ts
+import { Walker } from '@/entities/enemies/Walker';
+
+export class Rival extends Walker {
+  constructor(scene: GameScene, x: number, y: number) {
+    super(scene, x, y);
+    this.setTint(0xff7a9c);
+    this.points = 200;
+  }
+}
+```
+
+Register it as `enemy.rival` and place exactly one. One recurring rival is
+stronger than five anonymous walkers.
+
+### Part C — make the hero yours
+
+Pick one, not both:
+
+- **Art identity:** replace the hero sheet (challenge 4) so the silhouette is
+  recognisably your character.
+- **Mechanical identity:** subclass `Player` (challenge 8) so the character
+  moves in a way no other team's does — a dash, a glide, a double jump.
+
+**Done when:** a player can name every character they met, each NPC reads as a
+different person, and the hero has one trait you would mention in a pitch.
+
+**Stretch:** make an NPC react to progress. Keep the authored lines, then call
+`setLines` after a milestone:
+
+```ts
+const wren = this.groups.npcs.getChildren().find((npc) => (npc as Npc).npcName === 'Wren');
+if (wren) (wren as Npc).setLines(['You actually made it.', 'I owe someone a coin.']);
+```
+
+---
+
+## Challenge 11 — Give it a voice
+
+**Goal:** music, three sound effects, and a mute toggle — without breaking the
+silent baseline.
+
+The starter ships **silent on purpose**. This challenge adds sound as an
+opt-in. The game must still boot, play, and complete if every audio file is
+missing.
+
+### Step 1 — get license-safe audio
+
+Put files in `public/audio/`. Generate simple tones with a script, or use a
+CC0 pack (see [ASSETS.md](ASSETS.md#where-to-get-license-safe-art)). Suggested
+set:
+
+| Key     | File        | When                |
+| ------- | ----------- | ------------------- |
+| `jump`  | `jump.wav`  | player jumps        |
+| `coin`  | `coin.wav`  | coin collected      |
+| `stomp` | `stomp.wav` | enemy stomped       |
+| `music` | `music.ogg` | looping level theme |
+
+Keep files small (a few hundred KB total) and short. Do not use a track you
+cannot license.
+
+### Step 2 — preload them
+
+In `src/scenes/BootScene.ts` → `PreloadScene.preload()`:
+
+```ts
+this.load.audio('jump', 'audio/jump.wav');
+this.load.audio('coin', 'audio/coin.wav');
+this.load.audio('stomp', 'audio/stomp.wav');
+this.load.audio('music', 'audio/music.ogg');
+```
+
+If a file is missing, Phaser logs a load error. Since sound is optional, guard
+playback with `this.sound.get(key)` or wrap the play site in a small helper.
+
+### Step 3 — play at the event site
+
+Add a tiny helper so a missing sound never throws:
+
+```ts
+// src/core/sfx.ts
+import Phaser from 'phaser';
+
+export function playSfx(scene: Phaser.Scene, key: string): void {
+  if (!scene.sound.get(key)) return;
+  scene.sound.play(key, { volume: 0.6 });
+}
+```
+
+Then call it where the thing happens:
+
+- `src/entities/Player.ts` — after a successful jump, `playSfx(this.scene, 'jump')`.
+- `src/scenes/GameScene.ts` → `handleCoin` — `playSfx(scene, 'coin')`.
+- `src/scenes/GameScene.ts` → `handleEnemy` (stomp branch) — `playSfx(scene, 'stomp')`.
+- `src/scenes/GameScene.ts` → `completeLevel` — a short victory sting.
+
+You can also subscribe to the bus (`src/core/EventBus.ts`) for `coins:changed`
+and `level:complete` instead of editing each handler. Remove your listener on
+`shutdown`.
+
+### Step 4 — music without autoplay pain
+
+Browsers block audio before the first user gesture. Start music on the first
+key press or the first level start, not in `create()`:
+
+```ts
+const music = this.sound.add('music', { loop: true, volume: 0.35 });
+this.input.keyboard?.once('keydown', () => music.play());
+```
+
+Phaser also exposes `this.sound.unlock()` after a gesture. Test in a fresh tab.
+
+### Step 5 — mute, persisted
+
+Add a mute key (for example `M`) and store the choice like the tuning overrides
+do. Wire it to `this.sound.mute` and update the README controls table.
+
+```ts
+const MUTE_KEY = 'decodify.muted.v1';
+let muted = localStorage.getItem(MUTE_KEY) === '1';
+this.sound.mute = muted;
+this.input.keyboard?.on('keydown-M', () => {
+  muted = !muted;
+  this.sound.mute = muted;
+  localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+});
+```
+
+**Done when:** jumping, collecting, and stomping all make a sound; music loops;
+`M` mutes instantly; reloading remembers the setting; deleting `public/audio/`
+still boots and plays the game (silently).
+
+**Stretch:** randomise coin pitch with `rate`, lower music volume on pause, or
+add a separate “music volume” and “SFX volume” slider to the pause scene.
+
+---
+
+## Challenge 12 — Add AI: dynamic content (advanced)
+
+**Goal:** the game generates something at runtime — dialogue, a level, or a
+cast — with a local OpenAI-compatible model. This is the highest-scoring
+challenge in the workshop.
+
+> **Read [AI.md](AI.md) first.** It has the full setup, prompts, validation,
+> failure behaviour, and shipping notes. What follows is the short version.
+
+### Why it wins
+
+Levels, sprites, and physics tweaks are table stakes. A game whose content is
+different every run, or whose NPCs answer the _situation_, demonstrates systems
+thinking plus a working integration. Judging rewards that.
+
+### Setup in four commands
+
+```bash
+cp .env.example .env.local     # add your local gateway URL + key
+npm run dev                    # dev proxy is already configured for /llm
+# in the browser console:
+await fetch('/llm/v1/models').then((r) => r.status);
+```
+
+The kit already provides `src/ai/client.ts`, the `FREELLMAPI_URL` dev proxy,
+`registerLevel()` for runtime levels, and `Npc.setLines()` for dialogue.
+
+### Pick one demo (do not do all three)
+
+1. **Dynamic dialogue (smallest, still impressive).** After the level builds,
+   call `askLines` with the level name and NPC role, then `npc.setLines(...)`.
+   Keep the authored lines as fallback.
+2. **Generated level (highest impact).** Ask for a `LevelDef` JSON, run it
+   through `validateLevel`, `registerLevel`, then
+   `this.scene.start('Game', { levelId })`. Put it behind a level-select button.
+3. **Generated cast.** Ask for an array of `{ name, role, lines }`, then place
+   those NPCs in a generated level.
+
+### The non-negotiables
+
+- **Fallback first.** The game must complete with the gateway switched off.
+- **Never await in the game loop.** Fire the request, keep playing, apply later.
+- **Validate every response.** `validateLevel` for maps, a type guard for JSON,
+  `askLines` for dialogue.
+- **No key in git.** `.env.local` is ignored; never prefix a real key with
+  `VITE_`.
+- **Demo the failure.** Turn the gateway off and show the game still works.
+
+**Done when:** one AI feature visibly changes the game, the offline path is
+unbroken, generated levels pass validation, and you can explain in one sentence
+what the model decides versus what the game guarantees.
+
+**Stretch:** retry once with the validator's errors in the prompt; cache the
+last good generation so a restart is instant; add a “seed” field so a judge can
+replay the same level.
+
+---
+
 ## Common failures
 
-| Symptom                                                      | Likely cause                              | Fix                                                           |
-| ------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------- |
-| New enemy falls through the floor / player passes through it | not in the enemy group                    | `scene.groups.enemies.add(this)`                              |
-| NPC says nothing                                             | wrong tile (inside a wall) or no overlap  | move it to an empty tile above ground; `npm run validate`     |
-| New level does not appear                                    | not imported/added in `worlds.ts`         | import + add to `levels`                                      |
-| New level is greyed out                                      | not unlocked in the save                  | beat the previous level, or edit `localStorage` (challenge 3) |
-| Sprite is invisible                                          | wrong texture key or preload path         | check `TEX` / `public/assets/` spelling; open the console     |
-| Level fails validation                                       | ragged rows, unknown legend char, no goal | read the row number and message from `npm run validate`       |
-| Build fails on a type                                        | JSON cast or new field missing            | `npm run typecheck`; do not use `any` to silence it           |
-| Tuning “didn't stick” after reload                           | only in `localStorage`, not in the file   | copy values into `TUNING`, press `0`                          |
-| Browser console error on boot                                | syntax error or missing import            | check the red text; `npm run build` gives a file/line         |
+| Symptom                                                      | Likely cause                              | Fix                                                             |
+| ------------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------- |
+| New enemy falls through the floor / player passes through it | not in the enemy group                    | `scene.groups.enemies.add(this)`                                |
+| NPC says nothing                                             | wrong tile (inside a wall) or no overlap  | move it to an empty tile above ground; `npm run validate`       |
+| New level does not appear                                    | not imported/added in `worlds.ts`         | import + add to `levels`                                        |
+| New level is greyed out                                      | not unlocked in the save                  | beat the previous level, or edit `localStorage` (challenge 3)   |
+| Sprite is invisible                                          | wrong texture key or preload path         | check `TEX` / `public/assets/` spelling; open the console       |
+| Level fails validation                                       | ragged rows, unknown legend char, no goal | read the row number and message from `npm run validate`         |
+| Build fails on a type                                        | JSON cast or new field missing            | `npm run typecheck`; do not use `any` to silence it             |
+| Tuning “didn't stick” after reload                           | only in `localStorage`, not in the file   | copy values into `TUNING`, press `0`                            |
+| Sound is silent or throws on boot                            | autoplay policy or missing audio file     | start music on a key press; guard playback with `sound.get`     |
+| AI feature returns nothing                                   | gateway down, wrong URL, or bad key       | check `/llm/v1/models`; fix `.env.local`; restart `npm run dev` |
+| Generated level crashes on start                             | an unvalidated `LevelDef`                 | call `validateLevel` inside the `askJson` guard                 |
+| Browser console error on boot                                | syntax error or missing import            | check the red text; `npm run build` gives a file/line           |
 
 ## Definition of done for the workshop
 
+- [ ] **The game is still called Decodify** (title screen, tab, `package.json`).
 - [ ] `npm run validate` passes.
 - [ ] `npm run typecheck` passes.
 - [ ] `npm test` passes.
@@ -421,6 +678,8 @@ you explaining anything.
 - [ ] The game boots to the title screen with no console errors.
 - [ ] Your level is reachable from level select.
 - [ ] Your character/enemy/NPC appears in the level you expect.
+- [ ] If you added audio, the game still boots and plays with no audio files.
+- [ ] If you added AI, the game completes with the gateway switched off.
 - [ ] You wrote down one thing you would add next.
 
-Ship it.
+Ship it — as **Decodify**.

@@ -39,7 +39,7 @@ TUNING PANEL   ~ to close
 | `0`       | reset everything to defaults   |
 | `~`       | close the panel                |
 
-Changes are saved to `localStorage` under `decode-dash.tuning.v1`, so they
+Changes are saved to `localStorage` under `decodify.tuning.v1`, so they
 survive a reload. `0` clears the overrides and restores the defaults in code.
 
 > The panel is a development tool. It is available in production builds too —
