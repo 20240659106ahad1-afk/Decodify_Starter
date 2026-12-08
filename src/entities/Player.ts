@@ -62,7 +62,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return time < this.invulnUntil;
   }
 
-  update(time: number, delta: number): void {
+  override update(time: number, delta: number): void {
     if (this.dead) return;
 
     const dt = Math.min(delta, 40) / 1000;
@@ -79,11 +79,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // --- horizontal movement -------------------------------------------
     const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     const target = dir * TUNING.maxRun;
-    const accel = onGround
-      ? dir !== 0
-        ? TUNING.runAccel
-        : TUNING.runDecel
-      : TUNING.airAccel;
+    const accel = onGround ? (dir !== 0 ? TUNING.runAccel : TUNING.runDecel) : TUNING.airAccel;
     this.body.setVelocityX(approach(this.body.velocity.x, target, accel * dt));
 
     if (dir !== 0) {
@@ -92,11 +88,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
 
     // --- jump ------------------------------------------------------------
-    if (this.buffer > 0 && this.coyote > 0) {
-      this.body.setVelocityY(-TUNING.jumpVelocity);
-      this.buffer = 0;
-      this.coyote = 0;
-      this.jumpCutDone = false;
+    // A grounded jump wins. If there is no coyote time left, the subclass gets
+    // a chance to spend the press on an air jump instead.
+    if (this.buffer > 0) {
+      if (this.coyote > 0) {
+        this.body.setVelocityY(-TUNING.jumpVelocity);
+        this.buffer = 0;
+        this.coyote = 0;
+        this.jumpCutDone = false;
+      } else if (this.tryAirJump()) {
+        this.buffer = 0;
+        this.jumpCutDone = false;
+      }
     }
 
     // Release early => shorter hop. Only cut once per jump.
@@ -123,6 +126,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   bounce(strength = TUNING.stompBounce): void {
     this.body.setVelocityY(-strength);
     this.jumpCutDone = true;
+  }
+
+  /**
+   * Extension hook for extra air jumps.
+   *
+   * The default does nothing. Override it in a `Player` subclass, apply your
+   * own upward velocity, and return `true` when you have handled the press.
+   * See docs/CHALLENGES.md, challenge 8.
+   */
+  protected tryAirJump(): boolean {
+    return false;
   }
 
   springBounce(): void {

@@ -28,6 +28,7 @@ function defaultSave(): SaveData {
 
 function detectStorage(): StorageLike | null {
   try {
+    if (typeof window === 'undefined') return null;
     if (typeof localStorage === 'undefined') return null;
     return localStorage;
   } catch {

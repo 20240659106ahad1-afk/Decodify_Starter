@@ -17,6 +17,7 @@ export class Walker extends Enemy {
     this.body.setOffset(4, 6);
     this.speed = 62;
     this.play('walker-walk');
+    scene.groups.enemies.add(this);
   }
 
   protected tick(_time: number, _delta: number): void {

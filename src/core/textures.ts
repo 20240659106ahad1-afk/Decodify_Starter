@@ -455,12 +455,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.walker, 2, 32);
 }
 
-function addStripFrames(
-  scene: Phaser.Scene,
-  key: string,
-  count: number,
-  size: number,
-): void {
+function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {
   const texture = scene.textures.get(key);
   if (texture.frameTotal > 1) return;
   for (let i = 0; i < count; i++) {

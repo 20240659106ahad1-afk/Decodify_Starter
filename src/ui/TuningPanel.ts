@@ -1,6 +1,12 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
-import { TUNING, TUNING_KEYS, TUNING_META, resetTuning, saveTuningOverrides } from '@/config/physics';
+import {
+  TUNING,
+  TUNING_KEYS,
+  TUNING_META,
+  resetTuning,
+  saveTuningOverrides,
+} from '@/config/physics';
 import { bus } from '@/core/EventBus';
 
 /**
@@ -75,11 +81,7 @@ export class TuningPanel {
       const key = TUNING_KEYS[this.index];
       const meta = TUNING_META[key];
       const direction = event.code === 'Equal' ? 1 : -1;
-      const next = Phaser.Math.Clamp(
-        TUNING[key] + meta.step * direction,
-        meta.min,
-        meta.max,
-      );
+      const next = Phaser.Math.Clamp(TUNING[key] + meta.step * direction, meta.min, meta.max);
       // Round away floating point noise from fractional steps.
       TUNING[key] = meta.step < 1 ? Math.round(next * 100) / 100 : Math.round(next);
       saveTuningOverrides();

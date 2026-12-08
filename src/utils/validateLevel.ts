@@ -1,5 +1,5 @@
-import { EMPTY_CHARS, TILE_KINDS, kindForChar } from '@/data/legend';
-import type { LevelDef, SpawnSpec, TileKind } from '@/types';
+import { EMPTY_CHARS, TILE_KINDS, kindForChar } from '../data/legend';
+import type { LevelDef, SpawnSpec, TileKind } from '../types';
 
 export interface ValidationResult {
   errors: string[];

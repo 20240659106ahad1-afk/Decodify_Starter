@@ -22,7 +22,11 @@ export const WORLDS: World[] = [
   {
     id: 1,
     name: 'Meadow World',
-    levels: [level11 as unknown as LevelDef, level12 as unknown as LevelDef],
+    levels: [
+      level11 as unknown as LevelDef,
+      level12 as unknown as LevelDef,
+      // TODO(workshop): add your level here (challenge 3).
+    ],
   },
 ];
 

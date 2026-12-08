@@ -10,7 +10,10 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
   scene.cameras.main.setBackgroundColor(theme.sky);
 
   // Sun / moon, pinned to the camera.
-  const sun = scene.add.graphics().setScrollFactor(0).setDepth(DEPTH.hills - 1);
+  const sun = scene.add
+    .graphics()
+    .setScrollFactor(0)
+    .setDepth(DEPTH.hills - 1);
   sun.fillStyle(0xffffff, 0.18);
   sun.fillCircle(GAME.WIDTH - 150, 110, 80);
   sun.fillStyle(0xffffff, 0.3);
@@ -24,7 +27,10 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
   }
 
   const nearWidth = widthPx * 0.45 + GAME.WIDTH;
-  const near = scene.add.graphics().setScrollFactor(0.45).setDepth(DEPTH.hills + 1);
+  const near = scene.add
+    .graphics()
+    .setScrollFactor(0.45)
+    .setDepth(DEPTH.hills + 1);
   near.fillStyle(theme.hillNear, 1);
   for (let x = 40; x < nearWidth + 200; x += 240) {
     near.fillEllipse(x, GAME.HEIGHT + 18, 420, 210);

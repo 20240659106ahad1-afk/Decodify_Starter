@@ -44,6 +44,16 @@ registerEntity('npc.keeper', (scene, spec) => {
 
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */
 
+// TODO(workshop): register your NPC here (challenge 1).
+// TODO(workshop): register your enemy here (challenge 2).
+// TODO(workshop): register your collectible here (challenge 6).
+//
+// One line each. The walkthroughs are in docs/CHALLENGES.md.
+//
+// Pattern:
+//   import { MyThing } from '@/entities/MyThing';
+//   registerEntity('my.thing', (scene, spec) => new MyThing(scene, spec.x, spec.y));
+
 /**
  * A second NPC type. Copy this pattern for your own characters.
  *

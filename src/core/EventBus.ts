@@ -13,7 +13,7 @@ type Handler<T> = (payload: T) => void;
  *   const off = bus.on('coins:changed', ...);
  *   this.events.once('shutdown', off);
  */
-export class EventBus<Events extends Record<string, unknown>> {
+export class EventBus<Events extends object> {
   private handlers = new Map<keyof Events, Set<Handler<never>>>();
 
   /** Subscribe. Returns an unsubscribe function. */

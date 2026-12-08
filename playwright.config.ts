@@ -12,14 +12,14 @@ export default defineConfig({
   timeout: 45_000,
   fullyParallel: false,
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://localhost:4317',
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: 'npm run build && npm run preview -- --port 4317 --strictPort',
+    url: 'http://localhost:4317',
     timeout: 180_000,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
 });

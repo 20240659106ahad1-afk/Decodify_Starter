@@ -18,9 +18,6 @@ export class Goal extends Phaser.Physics.Arcade.Image {
     scene.add.existing(this);
     scene.physics.add.existing(this, true);
 
-    this.body.setSize(20, 88);
-    this.body.updateFromGameObject();
-
     scene.tweens.add({
       targets: this,
       scaleX: 1.04,

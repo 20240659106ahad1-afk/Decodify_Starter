@@ -1,4 +1,4 @@
-import type { LevelDef, TileKind } from '@/types';
+import type { LevelDef, TileKind } from '../types';
 
 /** Characters that mean "nothing here" and never need a legend entry. */
 export const EMPTY_CHARS = new Set(['.', ' ', '_']);

@@ -49,8 +49,8 @@ export class LevelSelectScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    let index = 0;
-    WORLDS.forEach((world, worldIndex) => {
+    let worldIndex = 0;
+    for (const world of WORLDS) {
       this.add
         .text(GAME.WIDTH / 2, 168 + worldIndex * 210, world.name, {
           fontFamily: GAME.MONO,
@@ -61,9 +61,9 @@ export class LevelSelectScene extends Phaser.Scene {
 
       world.levels.forEach((level, localIndex) => {
         this.createCard(world, level, localIndex, 168 + worldIndex * 210 + 108);
-        index += 1;
       });
-    });
+      worldIndex += 1;
+    }
 
     this.add
       .text(
@@ -143,9 +143,11 @@ export class LevelSelectScene extends Phaser.Scene {
     const container = this.add.container(x, y, [frame, number, name, stats, badge]);
     container.setSize(width, height);
     container.setInteractive({ useHandCursor: true });
-    container.on('pointerover', () => this.select(index));
+
+    const cardIndex = this.cards.length;
+    container.on('pointerover', () => this.select(cardIndex));
     container.on('pointerdown', () => {
-      this.select(index);
+      this.select(cardIndex);
       this.startSelected();
     });
 

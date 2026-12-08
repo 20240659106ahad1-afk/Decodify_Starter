@@ -15,9 +15,10 @@ export interface MovingPlatformOptions {
 /**
  * A platform that glides back and forth with a tween.
  *
- * The body is kinematic: gravity off, immovable on. The game scene carries the
- * player with `body.deltaX()/deltaY()` while they stand on it — that is the
- * whole trick, and it is the one thing to test if you change this class.
+ * The body is kinematic: gravity off, immovable on. `GameScene.carryRiders()`
+ * moves the player by the platform's per-frame motion while they stand on it —
+ * that is the whole trick, and it is the one thing to test if you change this
+ * class.
  */
 export class MovingPlatform extends Phaser.Physics.Arcade.Image {
   declare body: Phaser.Physics.Arcade.Body;
@@ -28,12 +29,16 @@ export class MovingPlatform extends Phaser.Physics.Arcade.Image {
     scene.physics.add.existing(this);
     this.setDepth(DEPTH.platforms);
 
+    // Join the physics group *before* configuring the body. A Physics Group
+    // applies its own defaults (immovable: false) when a body is added, so
+    // configuring first would silently undo setImmovable and make the platform
+    // pass-through.
+    scene.groups.platforms.add(this);
+
     this.body.setAllowGravity(false);
     this.body.setImmovable(true);
     this.body.setSize(96, 18);
     this.body.setOffset(0, 3);
-
-    scene.groups.platforms.add(this);
 
     const dx = (options.dx ?? 0) * GAME.TILE_SIZE;
     const dy = (options.dy ?? 0) * GAME.TILE_SIZE;

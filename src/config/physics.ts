@@ -10,6 +10,8 @@ import { TUNING_KEY } from './game';
  * See docs/TUNING.md for what each knob does and how to tune it.
  */
 export const TUNING = {
+  // TODO(workshop): tune these with the `~` panel, then paste your values here
+  // (challenge 5).
   /** Downward acceleration, px/s². Arcade physics world gravity. */
   gravity: 1900,
   /** Terminal fall speed, px/s. */
@@ -65,7 +67,13 @@ export const TUNING_META: Record<TuningKey, TuningMeta> = {
   runDecel: { label: 'run decel', step: 100, min: 200, max: 6000 },
   airAccel: { label: 'air accel', step: 100, min: 200, max: 6000 },
   maxRun: { label: 'max run speed', step: 10, min: 60, max: 600 },
-  jumpVelocity: { label: 'jump velocity', step: 10, min: 200, max: 1100, note: 'higher = taller jump' },
+  jumpVelocity: {
+    label: 'jump velocity',
+    step: 10,
+    min: 200,
+    max: 1100,
+    note: 'higher = taller jump',
+  },
   jumpCut: { label: 'jump cut', step: 0.05, min: 0.1, max: 1 },
   coyoteMs: { label: 'coyote time (ms)', step: 10, min: 0, max: 300 },
   jumpBufferMs: { label: 'jump buffer (ms)', step: 10, min: 0, max: 300 },
