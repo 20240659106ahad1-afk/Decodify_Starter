@@ -57,6 +57,9 @@ participant challenge, not a missing file — see
 - **`_template.json`** — copy this to start a new level.
 - **Generated art** — every sprite, tile, and particle is drawn with canvas at
   boot, so there are no assets to download, attribute, or break.
+- **Demo character art** — `public/assets/demo-hero.png`, `demo-npc.png`, and
+  `demo-enemy.png` are ready-to-load examples with an annotated guide in
+  [docs/CHARACTERS.md](docs/CHARACTERS.md).
 - **A tuning panel** — change gravity, jump height, acceleration, and more while
   playing; values persist until you reset them.
 - **A level validator** — `npm run validate` catches ragged maps, unknown

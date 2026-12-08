@@ -13,6 +13,41 @@ Canvas at boot. Path B is how you replace that placeholder art with your own.
 The rest of this page is mostly Path B, because that is where “where do I put
 my drawing?” usually goes wrong.
 
+<img src="images/character-pipeline.png" alt="Draw an 8-frame strip, export a 256×32 PNG, save it in public/assets, preload it under a texture key, and point PLAYER_SPEC.texture at that key." width="900">
+
+---
+
+## Try the included demo characters first
+
+`public/assets/` ships with three ready-made examples. They are real, loadable
+files — not mockups. Use them to see the pipeline work before you draw anything.
+
+| File                           | Size   | What it is                         |
+| ------------------------------ | ------ | ---------------------------------- |
+| `public/assets/demo-hero.png`  | 256×32 | 8-frame hero strip (teal explorer) |
+| `public/assets/demo-npc.png`   | 32×32  | One friendly NPC (green robot)     |
+| `public/assets/demo-enemy.png` | 64×32  | 2-frame enemy strip (red slime)    |
+
+<img src="../public/assets/demo-hero.png" alt="The demo hero strip: eight 32×32 frames" width="512">
+
+**See the demo hero in game (30 seconds):**
+
+1. In `src/scenes/BootScene.ts` → `PreloadScene.preload()`, uncomment:
+   ```ts
+   this.load.spritesheet('demo-hero', 'assets/demo-hero.png', {
+     frameWidth: 32,
+     frameHeight: 32,
+   });
+   ```
+2. In `src/content/player.ts`, set `texture: 'demo-hero'`.
+3. Run `npm run dev`. The hero on the title screen and in every level is now
+   the teal demo character.
+4. Change it back to `texture: 'hero'`, then replace `demo-hero.png` with your
+   own drawing and repeat.
+
+To see the demo NPC, uncomment `this.load.image('demo-npc', 'assets/demo-npc.png')`
+and put `"texture": "demo-npc"` on an NPC object in a level.
+
 ---
 
 ## Where files go
@@ -70,9 +105,19 @@ So the canvas is **256×32** (8 × 32) and the file is `public/assets/hero.png`.
 More frames than eight are fine _only_ if you also update the arrays in
 `PLAYER_SPEC.anims`; the animation names are data, not scene code.
 
+<img src="images/hero-sheet-guide.png" alt="The demo hero sheet enlarged: frame 0 idle, frames 1–4 run, 5 jump, 6 fall, 7 hurt." width="900">
+
+The guide is the included `demo-hero.png` enlarged 3×. The grey checkerboard
+means “transparent”, and the order is exactly what the game expects. If your
+sheet does not look like this, the animation will be wrong even if the drawing
+is good.
+
 ### An NPC needs one frame
 
 An NPC is a single **32×32** PNG, for example `public/assets/npc-smith.png`.
+The drawing can be any shape; the pink box is the collision body the game uses.
+
+<img src="images/npc-guide.png" alt="The demo NPC enlarged: a 32×32 transparent image with a 26×28 collision body offset by 3×4 pixels." width="660">
 
 ---
 
@@ -195,11 +240,62 @@ Then the level only needs `{ "type": "npc.smith", "x": 12, "y": 14 }`.
 - **Recolour only?** Subclass `Walker` and call `this.setTint(0xff7a9c)`.
   No image and no animation work. See challenge 10.
 - **New enemy art?** Copy `Walker` to a new class, pass your texture key to
-  `super(...)`, and create your own animation in `src/core/animations.ts`.
-  The `walker-walk` animation is hard-wired to the built-in walker strip, so a
-  new enemy needs its own animation key.
+  `super(...)`, and create your own animation. The `walker-walk` animation is
+  hard-wired to the built-in walker strip, so a new enemy needs its own
+  animation key.
 - **Tiles and objects?** Same rule: load the image in `PreloadScene`, then point
   the entity/tile at the new key. See [ASSETS.md](ASSETS.md).
+
+The included `demo-enemy.png` is a **64×32** two-frame red slime. It is a
+complete example of "new enemy art", not just a concept:
+
+```ts
+// PreloadScene.preload()
+this.load.spritesheet('demo-enemy', 'assets/demo-enemy.png', {
+  frameWidth: 32,
+  frameHeight: 32,
+});
+```
+
+```ts
+// src/entities/enemies/DemoSlime.ts
+import { Enemy } from '@/entities/Enemy';
+import type { GameScene } from '@/scenes/GameScene';
+
+export class DemoSlime extends Enemy {
+  private dir = -1;
+
+  constructor(scene: GameScene, x: number, y: number) {
+    super(scene, x, y, 'demo-enemy', 0);
+    this.body.setSize(24, 24).setOffset(4, 6);
+    this.points = 150;
+    if (!scene.anims.exists('demo-slime-hop')) {
+      scene.anims.create({
+        key: 'demo-slime-hop',
+        frames: [
+          { key: 'demo-enemy', frame: 0 },
+          { key: 'demo-enemy', frame: 1 },
+        ],
+        frameRate: 4,
+        repeat: -1,
+      });
+    }
+    this.play('demo-slime-hop');
+    scene.groups.enemies.add(this);
+  }
+
+  protected tick(): void {
+    if (this.body.blocked.left) this.dir = 1;
+    if (this.body.blocked.right) this.dir = -1;
+    this.setVelocityX(this.dir * 50);
+    this.setFlipX(this.dir > 0);
+  }
+}
+```
+
+Register it in `src/content/index.ts` with
+`registerEntity('enemy.slime', (scene, spec) => new DemoSlime(scene, spec.x, spec.y));`
+and place `{ "type": "enemy.slime", "x": 20, "y": 14 }` in a level.
 
 ---
 

@@ -3,6 +3,27 @@
 This folder is served at the site root, so a file at `public/assets/hero.png`
 is loaded as `assets/hero.png` (never `public/assets/hero.png`).
 
+## Demo characters (already here)
+
+These are real, loadable examples. Open them, study the frame layout, then
+replace them with your own art.
+
+| File             | Size   | What it shows                      |
+| ---------------- | ------ | ---------------------------------- |
+| `demo-hero.png`  | 256×32 | 8-frame hero strip (teal explorer) |
+| `demo-npc.png`   | 32×32  | One NPC (green robot)              |
+| `demo-enemy.png` | 64×32  | 2-frame enemy strip (red slime)    |
+
+<img src="demo-hero.png" alt="Eight-frame demo hero strip" width="512">
+
+The hero is eight 32×32 frames in the order **idle, run ×4, jump, fall, hurt**.
+The enemy is two 32×32 frames. The NPC is a single 32×32 image.
+
+The full annotated guide, including the collision boxes and the load pipeline,
+is [`docs/CHARACTERS.md`](../../docs/CHARACTERS.md). To try the demo hero,
+uncomment the matching lines in `PreloadScene.preload()` and set
+`PLAYER_SPEC.texture` to `'demo-hero'`.
+
 ## Hero (the player)
 
 Draw **8 frames of 32×32 side by side** on a transparent background:

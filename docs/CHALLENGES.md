@@ -203,6 +203,9 @@ side by side. Change the colours, the silhouette, or add a hat. Reload.
 1. Draw your hero in any pixel editor, then make a **256×32** PNG, eight frames
    of 32×32, transparent background, in this order:
 
+   > Not sure what that looks like? Open `public/assets/demo-hero.png`, or the
+   > annotated 3× guide in [CHARACTERS.md](CHARACTERS.md#the-hero-needs-eight-frames).
+
    ```
    0 idle | 1 2 3 4 run | 5 jump | 6 fall | 7 hurt
    ```
@@ -452,7 +455,8 @@ Place one of each in a level:
 > name to be data-driven, copy the `npc.keeper` factory instead.
 
 **Give an NPC its own face.** A tint is a fast start, but a real drawing is the
-goal. Draw a **32×32 PNG** with a transparent background, save it as
+goal. Start from `public/assets/demo-npc.png` if you want a working reference,
+or draw your own **32×32 PNG** with a transparent background, save it as
 `public/assets/npc-tinker.png`, and preload it:
 
 ```ts
