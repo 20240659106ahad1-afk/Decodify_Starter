@@ -4,6 +4,12 @@ import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
+import { Bouncer } from '@/entities/enemies/Bouncer';
+import { Gem } from '@/entities/Gem';
+import { KeyItem } from '@/entities/KeyItem';
+import { LockedGate } from '@/entities/LockedGate';
+import { Checkpoint } from '@/entities/Checkpoint';
+import { SecretWall } from '@/entities/SecretWall';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -24,6 +30,32 @@ import { Walker } from '@/entities/enemies/Walker';
 registerEntity('coin', (scene, spec) => new Coin(scene, spec.x, spec.y));
 
 registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y));
+
+registerEntity('enemy.bouncer', (scene, spec) => new Bouncer(scene, spec.x, spec.y));
+
+registerEntity('gem', (scene, spec) => new Gem(scene, spec.x, spec.y));
+
+registerEntity('key', (scene, spec) => new KeyItem(scene, spec.x, spec.y));
+
+registerEntity('gate', (scene, spec) => new LockedGate(scene, spec.x, spec.y));
+
+registerEntity('checkpoint', (scene, spec) => new Checkpoint(scene, spec.x, spec.y));
+
+registerEntity('secret.wall', (scene, spec) => new SecretWall(scene, spec.x, spec.y));
+
+registerEntity('npc.tinker', (scene, spec) =>
+  new Npc(scene, spec.x, spec.y, {
+    name: 'Tinker',
+    lines: ['Every spring is a promise.', 'Some promises launch you into spikes.'],
+  }).setTint(0x9fe6ff),
+);
+
+registerEntity('npc.wren', (scene, spec) =>
+  new Npc(scene, spec.x, spec.y, {
+    name: 'Wren',
+    lines: ['I mapped this place.', 'Then the map walked off.'],
+  }).setTint(0xffc48a),
+);
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 

@@ -18,6 +18,10 @@ export const TEX = {
   walker: 'walker',
   npc: 'npc',
   coin: 'coin',
+  key: 'key',
+  gate: 'gate',
+  checkpoint: 'checkpoint',
+  secretWall: 'secret-wall',
   goal: 'goal',
   spring: 'spring',
   spike: 'spike',
@@ -208,6 +212,80 @@ function drawCoin(ctx: Ctx): void {
   ctx.stroke();
   ctx.fillStyle = '#b8790a';
   ctx.fillRect(11, 7, 2, 10);
+}
+
+function drawKey(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 24, 24);
+  ctx.strokeStyle = '#ffe08a';
+  ctx.lineWidth = 3;
+  circle(ctx, 7, 8, 4);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(10, 11);
+  ctx.lineTo(20, 21);
+  ctx.lineTo(17, 18);
+  ctx.moveTo(14, 15);
+  ctx.lineTo(17, 12);
+  ctx.stroke();
+}
+
+function drawGate(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 64);
+  ctx.fillStyle = '#263346';
+  ctx.fillRect(2, 2, 28, 60);
+  ctx.fillStyle = '#8f6b3f';
+  ctx.fillRect(4, 4, 24, 56);
+  ctx.fillStyle = '#d9ae61';
+  ctx.fillRect(6, 6, 20, 4);
+  ctx.fillRect(6, 54, 20, 4);
+  ctx.fillStyle = '#34445a';
+  for (const x of [8, 14, 20, 24]) ctx.fillRect(x, 12, 3, 40);
+  ctx.fillStyle = '#ffe08a';
+  circle(ctx, 21, 32, 3);
+  ctx.fill();
+}
+
+function drawCheckpoint(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 48);
+  ctx.fillStyle = '#9fb4cc';
+  ctx.fillRect(7, 5, 3, 42);
+  ctx.fillStyle = '#5aa9f2';
+  ctx.beginPath();
+  ctx.moveTo(10, 7);
+  ctx.lineTo(28, 13);
+  ctx.lineTo(10, 20);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7ef2d0';
+  ctx.beginPath();
+  ctx.moveTo(10, 8);
+  ctx.lineTo(23, 13);
+  ctx.lineTo(10, 17);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#dbe7ff';
+  ctx.fillRect(3, 45, 12, 3);
+}
+
+function drawSecretWall(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.fillStyle = '#3a3654';
+  ctx.fillRect(1, 1, 30, 30);
+  ctx.strokeStyle = '#a99ad8';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(2.5, 2.5, 27, 27);
+  ctx.beginPath();
+  ctx.moveTo(8, 3);
+  ctx.lineTo(12, 11);
+  ctx.lineTo(7, 17);
+  ctx.lineTo(15, 23);
+  ctx.lineTo(13, 29);
+  ctx.moveTo(22, 3);
+  ctx.lineTo(19, 10);
+  ctx.lineTo(25, 16);
+  ctx.lineTo(20, 22);
+  ctx.lineTo(24, 29);
+  ctx.stroke();
 }
 
 function drawGoal(ctx: Ctx): void {
@@ -437,6 +515,10 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
+  makeCanvas(scene, TEX.key, 24, 24, drawKey);
+  makeCanvas(scene, TEX.gate, 32, 64, drawGate);
+  makeCanvas(scene, TEX.checkpoint, 32, 48, drawCheckpoint);
+  makeCanvas(scene, TEX.secretWall, 32, 32, drawSecretWall);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);

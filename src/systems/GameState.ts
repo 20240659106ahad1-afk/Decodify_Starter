@@ -10,7 +10,9 @@ class GameState {
   lives = 3;
   /** Coins collected across the whole run (shown in the HUD). */
   coins = 0;
+  keys = 0;
   score = 0;
+  jumps = 0;
   /** Coins collected in the current level (saved as the level best). */
   levelCoins = 0;
   currentLevelId = '';
@@ -18,7 +20,9 @@ class GameState {
   startRun(levelId: string): void {
     this.lives = 3;
     this.coins = 0;
+    this.keys = 0;
     this.score = 0;
+    this.jumps = 0;
     this.startLevel(levelId);
   }
 
@@ -26,6 +30,7 @@ class GameState {
   startLevel(levelId: string): void {
     this.currentLevelId = levelId;
     this.levelCoins = 0;
+    this.keys = 0;
   }
 
   addCoin(): void {
@@ -35,9 +40,26 @@ class GameState {
     bus.emit('coins:changed', { coins: this.coins });
   }
 
+  addKey(): void {
+    this.keys += 1;
+    bus.emit('keys:changed', { keys: this.keys });
+  }
+
+  useKey(): boolean {
+    if (this.keys <= 0) return false;
+    this.keys -= 1;
+    bus.emit('keys:changed', { keys: this.keys });
+    return true;
+  }
+
   addScore(points: number): void {
     this.score += points;
     bus.emit('score:changed', { score: this.score });
+  }
+
+  recordJump(): void {
+    this.jumps += 1;
+    bus.emit('jumps:changed', { jumps: this.jumps });
   }
 
   /** Returns true when the player still has lives left. */
@@ -50,7 +72,9 @@ class GameState {
   reset(): void {
     this.lives = 3;
     this.coins = 0;
+    this.keys = 0;
     this.score = 0;
+    this.jumps = 0;
     this.levelCoins = 0;
     this.currentLevelId = '';
   }

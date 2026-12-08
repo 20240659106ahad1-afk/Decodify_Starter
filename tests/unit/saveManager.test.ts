@@ -66,6 +66,19 @@ describe('SaveManager', () => {
     expect(save.isUnlocked('1-2')).toBe(true);
   });
 
+  it('returns an immutable snapshot of personal best entries', () => {
+    const save = new SaveManager(memoryStorage());
+    save.recordBest('1-1', { coins: 5, score: 50 });
+
+    const snapshot = save.snapshot;
+    snapshot.unlocked.push('1-9');
+    snapshot.best['1-1'].coins = 999;
+    snapshot.best['1-1'].score = 999;
+
+    expect(save.isUnlocked('1-9')).toBe(false);
+    expect(save.bestFor('1-1')).toEqual({ coins: 5, score: 50 });
+  });
+
   it('unlockAll unlocks every provided level id and persists', () => {
     const storage = memoryStorage();
     const first = new SaveManager(storage);

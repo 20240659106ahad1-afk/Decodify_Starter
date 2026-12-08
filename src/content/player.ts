@@ -1,4 +1,6 @@
 import { Player } from '@/entities/Player';
+import { TUNING } from '@/config/physics';
+import { playSfx } from '@/core/sfx';
 import type { GameScene } from '@/scenes/GameScene';
 
 /**
@@ -47,6 +49,22 @@ export const PLAYER_SPEC: PlayerSpec = {
 
 /** Swap this for your own subclass to change how the hero moves. */
 export function createPlayer(scene: GameScene, x: number, y: number): Player {
-  // TODO(workshop): return your own Player subclass here (challenge 8).
-  return new Player(scene, x, y, PLAYER_SPEC);
+  return new DoubleJumper(scene, x, y, PLAYER_SPEC);
+}
+
+class DoubleJumper extends Player {
+  private airJumps = 1;
+
+  override update(time: number, delta: number): void {
+    if (this.body.blocked.down) this.airJumps = 1;
+    super.update(time, delta);
+  }
+
+  protected override tryAirJump(): boolean {
+    if (this.airJumps <= 0) return false;
+    this.airJumps -= 1;
+    this.body.setVelocityY(-TUNING.jumpVelocity * 0.85);
+    playSfx('jump');
+    return true;
+  }
 }

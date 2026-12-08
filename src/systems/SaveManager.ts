@@ -85,7 +85,12 @@ export class SaveManager {
     return {
       version: this.data.version,
       unlocked: [...this.data.unlocked],
-      best: { ...this.data.best },
+      best: Object.fromEntries(
+        Object.entries(this.data.best).map(([levelId, entry]) => [
+          levelId,
+          { coins: entry.coins, score: entry.score },
+        ]),
+      ),
     };
   }
 

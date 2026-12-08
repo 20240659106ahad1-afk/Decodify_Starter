@@ -1,5 +1,21 @@
 import level11 from './world1/1-1.json';
 import level12 from './world1/1-2.json';
+import level13 from './world1/1-3.json';
+import level14 from './world1/1-4.json';
+import level15 from './world1/1-5.json';
+import level16 from './world1/1-6.json';
+import level17 from './world1/1-7.json';
+import level18 from './world1/1-8.json';
+import level21 from './world2/2-1.json';
+import level22 from './world2/2-2.json';
+import level23 from './world2/2-3.json';
+import level24 from './world2/2-4.json';
+import level25 from './world2/2-5.json';
+import level26 from './world2/2-6.json';
+import level27 from './world2/2-7.json';
+import level28 from './world2/2-8.json';
+import level29 from './world2/2-9.json';
+import level210 from './world2/2-10.json';
 import type { LevelDef } from '@/types';
 
 /**
@@ -26,7 +42,28 @@ export const WORLDS: World[] = [
     levels: [
       level11 as unknown as LevelDef,
       level12 as unknown as LevelDef,
-      // TODO(workshop): add your level here (challenge 3).
+      level13 as unknown as LevelDef,
+      level14 as unknown as LevelDef,
+      level15 as unknown as LevelDef,
+      level16 as unknown as LevelDef,
+      level17 as unknown as LevelDef,
+      level18 as unknown as LevelDef,
+    ],
+  },
+  {
+    id: 2,
+    name: 'Moonlit Highlands',
+    levels: [
+      level21 as unknown as LevelDef,
+      level22 as unknown as LevelDef,
+      level23 as unknown as LevelDef,
+      level24 as unknown as LevelDef,
+      level25 as unknown as LevelDef,
+      level26 as unknown as LevelDef,
+      level27 as unknown as LevelDef,
+      level28 as unknown as LevelDef,
+      level29 as unknown as LevelDef,
+      level210 as unknown as LevelDef,
     ],
   },
 ];

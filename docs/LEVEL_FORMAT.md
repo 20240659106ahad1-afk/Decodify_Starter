@@ -65,7 +65,7 @@ Objects are placed in tile units and may sit on empty tiles.
 | `id`          | string                         | yes      | Unique. Shown on level-select cards and saved as the key.  |
 | `world`       | number                         | yes      | Groups levels in level select.                             |
 | `name`        | string                         | yes      | Display name.                                              |
-| `theme`       | `"meadow" \| "cave" \| "dusk"` | no       | Defaults to `"meadow"`. Unknown themes fall back silently. |
+| `theme`       | `"meadow" \| "cave" \| "dusk" \| "night"` | no | Defaults to `"meadow"`. Unknown themes fall back silently. |
 | `tileSize`    | number                         | no       | Defaults to `32`. Change only if you know why.             |
 | `playerStart` | `{ x, y }`                     | yes      | Tile coordinates. Must not be inside a solid tile.         |
 | `legend`      | `{ "<char>": "<kind>" }`       | yes      | Maps map characters to tile kinds.                         |
@@ -138,6 +138,10 @@ passed through untouched — that is how each type gets its own options.
 | `enemy.walker`    | —                   | Patrols, turns at walls and ledges. Stomp to defeat. |
 | `npc.keeper`      | `name`, `lines[]`   | Friendly NPC. Bumps into them to read dialogue.      |
 | `platform.moving` | `dx`, `dy`, `speed` | Glides back and forth. `dx`/`dy` are in tiles.       |
+| `key`             | —                   | Collectible key used to open a locked gate.          |
+| `gate`            | —                   | Blocks the route until the player spends a key.      |
+| `checkpoint`      | —                   | Sets the respawn point when touched.                 |
+| `secret.wall`     | —                   | Faint wall that disappears when the player touches it. |
 
 Example with options:
 
@@ -153,6 +157,18 @@ Example with options:
 
 ```json
 { "type": "platform.moving", "x": 23, "y": 13, "dx": 5, "dy": 0, "speed": 90 }
+```
+
+Place a key before a gate, and place a checkpoint before any one-use key gate
+so a respawn never traps the player on the wrong side:
+
+```json
+[
+  { "type": "checkpoint", "x": 8, "y": 13 },
+  { "type": "key", "x": 16, "y": 13 },
+  { "type": "gate", "x": 26, "y": 12 },
+  { "type": "secret.wall", "x": 34, "y": 12 }
+]
 ```
 
 ### Where an object sits

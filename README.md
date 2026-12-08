@@ -1,8 +1,77 @@
 # Decodify: Decode December Online Preliminary Starter
 
+## Team Build Summary
+
+This build keeps the Decodify baseline and adds eighteen playable levels across
+two connected worlds, a
+double-jump hero, a hopping Bouncer enemy, bonus gems, named NPC cast members,
+and a night theme. It also adds a synthesized looping soundtrack and gameplay
+sound effects with a persistent mute toggle. The workshop art and mechanics are
+replaced with an original `Meadow-to-Night` progression that teaches springs
+and moving platforms before testing double-jump timing, then continues into the
+Moonlit Highlands with key gates, hidden passages, checkpoints, NPC lore, and
+vertical climbs.
+
+### Added levels
+
+| Level | Name | Design focus |
+| :--- | :--- | :--- |
+| `1-1` | First Steps | Movement, stomping, and the opening route |
+| `1-2` | The Toolkit | Springs and moving platforms |
+| `1-3` | The Tinker Caverns | Cave route, bonus gems, Bouncer enemies, and vertical timing |
+| `1-4` | The Night Run | Night theme, final gauntlet, double-jump spacing |
+| `1-5` | Crystal Clock | Crystal gems, vertical moving platforms, Bouncer gauntlet |
+| `1-6` | Skyfall Summit | Final spring-and-air-jump climb with mixed hazards |
+| `1-7` | Bouncer Breakout | Cave route with a Bouncer and moving-platform gauntlet |
+| `1-8` | Spring Circuit | Spring chains, high routes, and moving platforms |
+
+### World 2: Moonlit Highlands
+
+World 2 unlocks after completing `1-8`. The world picker shows one world at a
+time; use `↑`/`↓` or click the arrows to switch worlds.
+
+| Level | Name | Design focus |
+| :--- | :--- | :--- |
+| `2-1` | Moonlit Gate | Key-and-gate tutorial, checkpoint, and lore |
+| `2-2` | The Hidden Archive | Secret passage and bonus gems |
+| `2-3` | Lantern Ascent | Vertical climb and checkpoint |
+| `2-4` | Wren's Crossing | Moving bridge, springs, Bouncer, and lore |
+| `2-5` | Rootbound Lock | Checkpoint before a key-locked route |
+| `2-6` | Cloudstep Spire | High platform climb and moving platform |
+| `2-7` | The Quiet Wall | Hidden route, gems, and Bouncer |
+| `2-8` | The Warden's Road | Checkpoint, key, and locked gate |
+| `2-9` | Starvault Climb | Vertical route with a secret treasure path |
+| `2-10` | Dawn Engine | Final secret route, checkpoint, and key gate |
+
+### Custom mechanics and controls
+
+- **Double jump:** press Jump once from the ground and once more in the air.
+- **Bouncer:** a 150-point hopping enemy that reverses at walls.
+- **Gem:** increments the coin counter once and awards 50 score total.
+- **Run statistics:** score stays visible in the HUD; successful ground and double jumps are counted there and on the result screen.
+- **Named cast:** Tinker and Wren provide level-specific dialogue.
+- **Keys and locked gates:** collect a key to open a matching barrier.
+- **Secret paths:** touch faintly visible secret walls to reveal hidden rooms.
+- **Checkpoints:** activated checkpoints become the respawn point after a fall or hit.
+- **Worldbuilding:** NPCs reveal lore across the connected ten-stage Moonlit Highlands.
+- **Night theme:** lower-light sky, hills, clouds, and accent colors.
+- **Soundtrack and effects:** procedural Web Audio music loops during gameplay; jumps, pickups, stomps, springs, damage, and level results have sound feedback.
+- **Judge shortcut:** press `U` on Level Select to unlock every registered level.
+- **Mute:** press `M` during play to toggle synthesized sound. The choice is remembered locally.
+
+### Asset and AI notes
+
+- Sprites, tiles, particles, and background art are generated locally by
+  `src/core/textures.ts` and `src/core/background.ts`; no third-party art was used.
+- No API keys or AI endpoint are required. The optional AI integration is not
+  enabled, so offline gameplay is the complete and unchanged fallback.
+
 Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+The starter baseline includes three lives, coins, stompable enemies, springs,
+moving platforms, NPCs with dialogue, a level validator, and a live physics
+tuning panel. This build extends that foundation with eighteen levels. Every
+feature is either JSON data or a small module you can extend.
 
 ## Prerequisites and quickstart
 
@@ -25,13 +94,15 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
 | Jump | `Space`, `W`, `Z`, or Up |
+| Level Select | `←` / `→` choose a level; `↑` / `↓` switch worlds |
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
 | Unlock all levels (Level Select) | `U` |
 | Tuning panel | `~` (backtick) |
+| Mute sound | `M` |
 | Erase saved progress | `R` twice on the title screen |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+Touch devices get on-screen controls automatically. The original starter ships silent on purpose; this build implements [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice) with synthesized music and sound effects, so no external audio files are required.
 
 ## Hackathon rules and judging
 
@@ -54,7 +125,7 @@ A strong non-AI game competes at full 100% weight. If you add AI, the game must 
 
 ## What is in the box
 
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
+- **Eighteen playable levels** across Meadow World and Moonlit Highlands, plus `_template.json` for new levels.
 - **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
 - **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
 - **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
@@ -72,8 +143,8 @@ src/
   core/                   event bus, entity registry, procedural art, animations
   content/                hero spec + custom entity registrations
   data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
-  levels/                 worlds.ts + world1/*.json
+  entities/               Player, Enemy, Walker, Coin, Key, Gate, Checkpoint, Npc, Goal, MovingPlatform
+  levels/                 worlds.ts + world1/*.json + world2/*.json
   scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
   systems/                input, save, run state, level builder
   ui/                     Button, TuningPanel, TouchControls

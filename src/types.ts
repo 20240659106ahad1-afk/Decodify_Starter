@@ -49,7 +49,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'night';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -63,8 +63,10 @@ export interface Theme {
 /** Payloads for the global event bus. Add your own events here. */
 export interface GameEvents {
   'coins:changed': { coins: number };
+  'keys:changed': { keys: number };
   'lives:changed': { lives: number };
   'score:changed': { score: number };
+  'jumps:changed': { jumps: number };
   'level:started': {
     levelId: string;
     name: string;
@@ -86,4 +88,5 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  jumps: number;
 }

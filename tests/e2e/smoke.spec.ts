@@ -112,3 +112,46 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
   expect(await activeScenes(page)).toContain('Hud');
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('judge shortcut unlocks and boots both added levels', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page);
+
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('U');
+  await page.waitForTimeout(400);
+
+  const unlocked = await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('decodify.save.v1') ?? 'null');
+    return save?.unlocked ?? [];
+  });
+  expect(unlocked).toContain('1-3');
+  expect(unlocked).toContain('1-4');
+  expect(unlocked).toContain('1-5');
+  expect(unlocked).toContain('1-6');
+
+  for (const levelId of ['1-3', '1-4', '1-5', '1-6']) {
+    await page.evaluate((id) => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      game.scene.start('Game', { levelId: id });
+    }, levelId);
+    await page.waitForFunction(
+      (expectedLevel) => {
+        const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+        const scene = game.scene.getScene('Game');
+        return game.scene.isActive('Game') && scene?.levelDef?.id === expectedLevel;
+      },
+      levelId,
+      { timeout: 8000 },
+    );
+    expect(await activeScenes(page)).toContain('Hud');
+
+    await page.keyboard.press('P');
+    await page.waitForTimeout(200);
+    await page.keyboard.press('Q');
+    await page.waitForTimeout(300);
+  }
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});
